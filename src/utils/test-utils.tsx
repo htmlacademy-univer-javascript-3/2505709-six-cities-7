@@ -1,21 +1,25 @@
 import { configureStore, PreloadedState } from '@reduxjs/toolkit';
 import { render } from '@testing-library/react';
-import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { ReactElement } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { TState } from '../store';
+import { attachErrorNotification, createAPI } from '../services/api';
+import { setError } from '../store/app-error/app-error';
 import { rootReducer } from '../store/root-reducer';
 import { TOffer } from '../types/offers';
 
 export function createTestStore(preloadedState?: PreloadedState<TState>) {
-  const api = axios.create();
+  const api = createAPI();
   const apiMock = new MockAdapter(api, { onNoMatch: 'throwException' });
   const store = configureStore({
     reducer: rootReducer,
     preloadedState,
     middleware: (getDefaultMiddleware) => getDefaultMiddleware({ thunk: { extraArgument: api } }),
+  });
+  attachErrorNotification(api, (message) => {
+    store.dispatch(setError(message));
   });
 
   return { store, apiMock };
@@ -44,4 +48,12 @@ export function makeOffer(overrides: Partial<TOffer> = {}): TOffer {
     rating: 4,
     ...overrides,
   };
+}
+
+export function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((finish) => {
+    resolve = finish;
+  });
+  return { promise, resolve };
 }

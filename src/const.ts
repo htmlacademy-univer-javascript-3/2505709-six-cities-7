@@ -10,7 +10,7 @@ export const CITIES = [
 
 export enum SortType {
   Popular = 'popular',
-  PriceLowToHight = 'price-low-to-high',
+  PriceLowToHigh = 'price-low-to-high',
   PriceHighToLow = 'price-high-to-low',
   TopRated = 'top-rated'
 }
@@ -31,7 +31,14 @@ export enum AuthorizationStatus {
 
 export const TIMEOUT_SHOW_ERROR = 2000;
 
-export type RequestStatus = 'idle' | 'loading' | 'success' | 'error';
+export const RequestStatus = {
+  Idle: 'idle',
+  Loading: 'loading',
+  Success: 'success',
+  Error: 'error',
+} as const;
+
+export type RequestStatus = typeof RequestStatus[keyof typeof RequestStatus];
 
 export enum NameSpace {
   AppErrorData = 'APP_ERROR_DATA',

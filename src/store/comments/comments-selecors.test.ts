@@ -1,3 +1,4 @@
+import { CommentsSlice } from './comments';
 import { NameSpace } from '../../const';
 import { getMockComments } from '../../utils/mocks';
 import { getComments, getCommentsStatus } from './comments-selectors';
@@ -6,6 +7,7 @@ import { RequestStatus } from '../../const';
 describe('Comments selectors', () => {
   const state = {
     [NameSpace.CommentsData]: {
+      ...CommentsSlice.getInitialState(),
       comments: getMockComments(),
       commentsStatus: 'idle' as RequestStatus
     }

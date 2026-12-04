@@ -1,3 +1,4 @@
+import { FavoriteOffersSlice } from '../../store/favorite-offers/favorite-offers';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { Provider } from 'react-redux';
@@ -67,7 +68,7 @@ describe('useFetchOffers', () => {
           authorizationStatus: AuthorizationStatus.Auth,
         },
         [NameSpace.OffersData]: { city: 'Paris', offers: [], offersStatus: status },
-        [NameSpace.FavoriteOffersData]: { favoriteOffers: [], favoriteOffersStatus: status },
+        [NameSpace.FavoriteOffersData]: { ...FavoriteOffersSlice.getInitialState(), favoriteOffers: [], favoriteOffersStatus: status },
       });
       const { rerender } = renderFetcher(store);
       rerender();
@@ -86,7 +87,7 @@ describe('useFetchOffers', () => {
         authorizationStatus: AuthorizationStatus.Auth,
       },
       [NameSpace.OffersData]: { city: 'Paris', offers: [], offersStatus: 'success' },
-      [NameSpace.FavoriteOffersData]: { favoriteOffers: [offer], favoriteOffersStatus: 'success' },
+      [NameSpace.FavoriteOffersData]: { ...FavoriteOffersSlice.getInitialState(), favoriteOffers: [offer], favoriteOffersStatus: 'success' },
     });
     apiMock.onGet(APIRoute.Offers).reply(200, [offer]);
     renderFetcher(store);

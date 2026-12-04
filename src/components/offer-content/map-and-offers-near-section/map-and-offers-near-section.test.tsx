@@ -65,16 +65,17 @@ describe('Component: MapAndOffersNearSection', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('should render nothing when the successful request returns no nearby offers', () => {
+  it('should show only the current marker when the successful request returns no nearby offers', () => {
     vi.mocked(useAppSelector).mockImplementation((selector) =>
       selector === getNearByOffers ? [] : 'success'
     );
 
-    const { container } = render(
-      <MapAndOffersNearSection currentOffer={getMockOfferDetails()} />
-    );
+    const currentOffer = getMockOfferDetails();
+    render(<MapAndOffersNearSection currentOffer={currentOffer} />);
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByTestId('map')).toBeVisible();
+    expect(screen.queryByTestId('offers-near')).not.toBeInTheDocument();
+    expect(vi.mocked(Map).mock.calls[0][0]).toMatchObject({ offersData: [currentOffer], activeOfferId: currentOffer.id });
   });
 
   it('should render map and nearby offers with correct data', () => {

@@ -2,14 +2,15 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import type { AppDispatch, TState } from '.';
 import axios, { AxiosInstance } from 'axios';
 import { TOffer, TOffers } from '../types/offers';
-import { APIRoute, TIMEOUT_SHOW_ERROR } from '../const';
+import { APIRoute, AuthorizationStatus, NameSpace, RequestStatus, TIMEOUT_SHOW_ERROR } from '../const';
 import { setError } from './app-error/app-error';
 import { AuthData } from '../types/auth-data';
 import { UserData } from '../types/user-data';
 import { dropToken, saveToken } from '../services/token';
-import { TOfferDetails } from '../types/offerDetails';
+import type { OfferLoadError, TOfferDetails } from '../types/offer-details';
 import { TComment, TCommentFormData } from '../types/comments';
 import { TFavoriteData } from '../types/favorite-data';
+import { getApiErrorMessage } from '../services/api';
 
 
 export const fetchOffers = createAsyncThunk<TOffers, undefined, {
@@ -30,10 +31,17 @@ export const fetchFavoriteOffers = createAsyncThunk<TOffers, undefined, {
   extra: AxiosInstance;
 }>(
   'data/fetchFavoriteOffers',
-  async (_arg, { extra: api }) => {
-    const { data } = await api.get<TOffers>(APIRoute.Favorite);
+  async (_arg, { extra: api, signal }) => {
+    const { data } = await api.get<TOffers>(APIRoute.Favorite, { signal });
     return data;
-  }
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const state = getState();
+      return state[NameSpace.UserData].authorizationStatus === AuthorizationStatus.Auth &&
+        state[NameSpace.FavoriteOffersData].favoriteOffersStatus !== RequestStatus.Loading;
+    },
+  },
 );
 
 export const changeOfferFavoriteStatus = createAsyncThunk<
@@ -46,15 +54,19 @@ export const changeOfferFavoriteStatus = createAsyncThunk<
   }
 >(
   'data/changeOffersFavoriteStatus',
-  async ({ id, status }, { extra: api, dispatch }) => {
+  async ({ id, status }, { extra: api }) => {
     const { data } = await api.post<TOffer>(
       `${APIRoute.Favorite}/${id}/${status}`
     );
-
-    await dispatch(fetchFavoriteOffers());
-
     return data;
-  }
+  },
+  {
+    condition: ({ id }, { getState }) => {
+      const state = getState();
+      return state[NameSpace.UserData].authorizationStatus === AuthorizationStatus.Auth &&
+        !Object.prototype.hasOwnProperty.call(state[NameSpace.FavoriteOffersData].pendingChanges, id);
+    },
+  },
 );
 
 export const fetchOfferDetails = createAsyncThunk<
@@ -62,15 +74,22 @@ export const fetchOfferDetails = createAsyncThunk<
   string,
   {
     extra: AxiosInstance;
+    rejectValue: OfferLoadError;
   }
 >(
   'offer/fetchOfferDetails',
-  async (id, { extra: api }) => {
-    const { data } = await api.get<TOfferDetails>(
-      `${APIRoute.Offers}/${id}`
-    );
-
-    return data;
+  async (id, { extra: api, signal, rejectWithValue }) => {
+    try {
+      const { data } = await api.get<TOfferDetails>(
+        `${APIRoute.Offers}/${id}`, { signal, errorNotification: 'silent' }
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue({
+        status: axios.isAxiosError(error) ? error.response?.status : undefined,
+        message: getApiErrorMessage(error),
+      });
+    }
   }
 );
 
@@ -82,12 +101,12 @@ export const fetchNearbyOffers = createAsyncThunk<
   }
 >(
   'offer/fetchNearbyOffers',
-  async (id, { extra: api }) => {
+  async (id, { extra: api, signal }) => {
     const { data } = await api.get<TOffers>(
-      `${APIRoute.Offers}/${id}/nearby`
+      `${APIRoute.Offers}/${id}/nearby`, { signal, errorNotification: 'ignore-404' }
     );
 
-    return data?.slice(0, 3);
+    return data.slice(0, 3);
   }
 );
 
@@ -99,9 +118,9 @@ export const fetchComments = createAsyncThunk<
   }
 >(
   'offer/fetchComments',
-  async (id, { extra: api }) => {
+  async (id, { extra: api, signal }) => {
     const { data } = await api.get<TComment[]>(
-      `${APIRoute.Comments}/${id}`
+      `${APIRoute.Comments}/${id}`, { signal, errorNotification: 'ignore-404' }
     );
 
     return data;
@@ -154,7 +173,13 @@ export const checkAuthAction = createAsyncThunk<
 
       throw error;
     }
-  }
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const { authorizationStatus, checkAuthStatus } = getState()[NameSpace.UserData];
+      return authorizationStatus === AuthorizationStatus.Unknown && checkAuthStatus !== RequestStatus.Loading;
+    },
+  },
 );
 
 export const loginAction = createAsyncThunk<string, AuthData, {
@@ -192,10 +217,11 @@ export const clearErrorAction = createAsyncThunk<
   }
 >(
   'app/clearError',
-  (_arg, { dispatch }) => {
-    setTimeout(() => {
+  (_arg, { dispatch, signal }) => {
+    const timeout = setTimeout(() => {
       dispatch(setError(null));
     }, TIMEOUT_SHOW_ERROR);
+    signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
   },
 );
 

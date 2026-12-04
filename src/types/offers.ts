@@ -1,6 +1,3 @@
-type TUrlPrevImgPath = string;
-
-
 type TLocation = {
   latitude: number;
   longitude: number;
@@ -17,7 +14,7 @@ export type TOffer = {
   title: string;
   type: string;
   price: number;
-  previewImage: TUrlPrevImgPath;
+  previewImage: string;
   city: TCity;
   location: TLocation;
   isFavorite: boolean;

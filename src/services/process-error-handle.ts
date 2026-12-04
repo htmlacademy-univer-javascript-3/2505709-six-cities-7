@@ -1,8 +1,11 @@
-import { store } from '../store';
+import type { AppDispatch } from '../store';
 import { setError } from '../store/app-error/app-error';
 import { clearErrorAction } from '../store/api-actions';
 
-export const processErrorHandle = (message: string): void => {
-  store.dispatch(setError(message));
-  store.dispatch(clearErrorAction());
+let cancelClear: (() => void) | undefined;
+
+export const processErrorHandle = (message: string, dispatch: AppDispatch): void => {
+  cancelClear?.();
+  dispatch(setError(message));
+  cancelClear = dispatch(clearErrorAction()).abort;
 };

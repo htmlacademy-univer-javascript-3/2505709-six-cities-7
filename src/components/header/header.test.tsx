@@ -1,3 +1,4 @@
+import { FavoriteOffersSlice } from '../../store/favorite-offers/favorite-offers';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
@@ -17,6 +18,7 @@ describe('Header', () => {
     const { store, apiMock } = createTestStore({
       [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus, userEmail },
       [NameSpace.FavoriteOffersData]: {
+        ...FavoriteOffersSlice.getInitialState(),
         favoriteOffers: userEmail ? [makeOffer(), makeOffer({ id: 'second-offer' })] : [],
         favoriteOffersStatus: 'success',
       },

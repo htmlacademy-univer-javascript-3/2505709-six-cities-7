@@ -97,19 +97,43 @@ describe('Component: Comments', () => {
 
     expect(items).toHaveLength(comments.length);
 
-    comments.forEach((comment, index) => {
+    const dates = ['December 2026', 'November 2026'];
+    [...comments].reverse().forEach((comment, index) => {
       const item = within(items[index]);
 
       expect(item.getByText(comment.user.name)).toBeInTheDocument();
       expect(item.getByText(comment.comment)).toBeInTheDocument();
       expect(item.getByText(String(comment.rating))).toBeInTheDocument();
-      expect(item.getByText(comment.date.slice(0, 10))).toBeInTheDocument();
+      expect(item.getByText(dates[index])).toHaveAttribute('datetime', comment.date);
 
       expect(item.getByRole('img', { name: 'Reviews avatar' }))
         .toHaveAttribute('src', comment.user.avatarUrl);
     });
 
-    expect(within(items[0]).getByText('Pro')).toBeInTheDocument();
-    expect(within(items[1]).queryByText('Pro')).not.toBeInTheDocument();
+    expect(within(items[0]).queryByText('Pro')).not.toBeInTheDocument();
+    expect(within(items[1]).getByText('Pro')).toBeInTheDocument();
+  });
+
+  it('should count all twelve reviews and show only the ten newest in order', () => {
+    const ordered = Array.from({ length: 12 }, (_value, index) => ({
+      id: `review-${index + 1}`,
+      comment: `Review ${index + 1}`,
+      rating: 4,
+      date: `2019-${String(index + 1).padStart(2, '0')}-15T12:00:00Z`,
+      user: { name: 'Alex', avatarUrl: '/alex.jpg', isPro: false },
+    }));
+    const shuffled = [...ordered.slice(5), ...ordered.slice(0, 5).reverse()];
+    vi.mocked(useAppSelector).mockImplementation((selector) => selector === getComments ? shuffled : 'success');
+
+    render(<Comments />);
+
+    expect(screen.getByRole('heading', { name: 'Reviews · 12' })).toBeVisible();
+    const list = screen.getAllByRole('listitem');
+    expect(list).toHaveLength(10);
+    expect(within(list[0]).getByText('Review 12')).toBeVisible();
+    expect(within(list[9]).getByText('Review 3')).toBeVisible();
+    expect(screen.queryByText('Review 2')).not.toBeInTheDocument();
+    expect(screen.getByText('April 2019')).toHaveAttribute('datetime', ordered[3].date);
+    expect(shuffled[0].id).toBe('review-6');
   });
 });

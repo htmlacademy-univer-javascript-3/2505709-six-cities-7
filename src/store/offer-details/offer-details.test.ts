@@ -7,6 +7,7 @@ describe('offer details slice', () => {
   it('should return initial state with empty action', () => {
     const emptyAction = { type: '' };
     const initialState = {
+      ...OfferDetailsSlice.getInitialState(),
       offerDetails: getMockOfferDetails(),
       offerDetailsStatus: 'success' as RequestStatus,
       offerDetailsId: '1',
@@ -23,6 +24,8 @@ describe('offer details slice', () => {
       offerDetails: null,
       offerDetailsStatus: 'idle' as RequestStatus,
       offerDetailsId: null,
+      offerDetailsRequestId: null,
+      offerDetailsError: null,
     };
 
     const result = OfferDetailsSlice.reducer(undefined, emptyAction);
@@ -36,6 +39,8 @@ describe('offer details slice', () => {
       offerDetails: null,
       offerDetailsStatus: 'loading' as RequestStatus,
       offerDetailsId: expectedId,
+      offerDetailsRequestId: '',
+      offerDetailsError: null,
     };
 
     const result = OfferDetailsSlice.reducer(
@@ -52,10 +57,12 @@ describe('offer details slice', () => {
       offerDetails: expectedOfferDetails,
       offerDetailsStatus: 'success' as RequestStatus,
       offerDetailsId: expectedOfferDetails.id,
+      offerDetailsRequestId: null,
+      offerDetailsError: null,
     };
 
     const result = OfferDetailsSlice.reducer(
-      undefined,
+      OfferDetailsSlice.reducer(undefined, fetchOfferDetails.pending('', expectedOfferDetails.id)),
       fetchOfferDetails.fulfilled(expectedOfferDetails, '', expectedOfferDetails.id)
     );
 
@@ -66,11 +73,13 @@ describe('offer details slice', () => {
     const expectedState = {
       offerDetails: null,
       offerDetailsStatus: 'error' as RequestStatus,
-      offerDetailsId: null,
+      offerDetailsId: '1',
+      offerDetailsRequestId: null,
+      offerDetailsError: null,
     };
 
     const result = OfferDetailsSlice.reducer(
-      undefined,
+      OfferDetailsSlice.reducer(undefined, fetchOfferDetails.pending('', '1')),
       fetchOfferDetails.rejected(null, '', '1')
     );
 

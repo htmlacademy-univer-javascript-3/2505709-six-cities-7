@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
 import { getOffersStatus } from '../../store/offers/offers-selectors';
 import { fetchFavoriteOffers, fetchOffers } from '../../store/api-actions';
 import { getAuthorizationStatus } from '../../store/user-process/user-process-selectors';
-import { AuthorizationStatus } from '../../const';
+import { AuthorizationStatus, RequestStatus } from '../../const';
 
 export default function useFetchOffers() {
   const dispatch = useAppDispatch();
@@ -13,13 +13,13 @@ export default function useFetchOffers() {
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
 
   useEffect(() => {
-    if (offersStatus === 'idle') {
+    if (offersStatus === RequestStatus.Idle) {
       dispatch(fetchOffers());
     }
   }, [dispatch, offersStatus]);
 
   useEffect(() => {
-    if (favoriteOffersStatus === 'idle' && authorizationStatus === AuthorizationStatus.Auth) {
+    if (favoriteOffersStatus === RequestStatus.Idle && authorizationStatus === AuthorizationStatus.Auth) {
       dispatch(fetchFavoriteOffers());
     }
   }, [dispatch, favoriteOffersStatus, authorizationStatus]);

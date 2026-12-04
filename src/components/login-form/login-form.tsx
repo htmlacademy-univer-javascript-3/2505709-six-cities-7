@@ -26,9 +26,8 @@ function LoginForm() {
   };
 
   const isPasswordValid =
-    !formData.password.includes(' ') &&
-    /[A-Za-zА-Яа-я]/.test(formData.password) &&
-    /\d/.test(formData.password);
+    /\p{L}/u.test(formData.password) &&
+    /\p{Nd}/u.test(formData.password);
 
   const isFormValid =
     formData.email.length > 0 &&
