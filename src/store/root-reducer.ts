@@ -1,12 +1,12 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { NameSpace } from '../const';
-import { AppErrorSlice } from './app-error/app-error-slice';
-import { CommentsSlice } from './comments/comments-slice';
-import { NearByOffersSlice } from './near-by-offers/near-by-offers-slice';
-import { OffersSlice } from './offers/offers-slice';
-import { OfferDetailsSlice } from './offer-details/offer-details-slice';
-import { UserProcessSlice } from './user-process/user-process-slice';
-import { FavoriteOffersSlice } from './favorite-offers/favorite-offers-slice';
+import { AppErrorSlice } from './app-error/app-error';
+import { CommentsSlice } from './comments/comments';
+import { NearByOffersSlice } from './near-by-offers/near-by-offers';
+import { OffersSlice } from './offers/offers';
+import { OfferDetailsSlice } from './offer-details/offer-details';
+import { UserProcessSlice } from './user-process/user-process';
+import { FavoriteOffersSlice } from './favorite-offers/favorite-offers';
 
 export const rootReducer = combineReducers({
   [NameSpace.AppErrorData]: AppErrorSlice.reducer,

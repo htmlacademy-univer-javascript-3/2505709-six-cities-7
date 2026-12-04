@@ -15,7 +15,6 @@ type TCity = {
 export type TOffer = {
   id: string;
   title: string;
-  // type: 'hotel' | 'apartment' | 'room' | 'house';
   type: string;
   price: number;
   previewImage: TUrlPrevImgPath;

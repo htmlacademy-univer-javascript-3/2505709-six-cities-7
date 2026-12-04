@@ -2,9 +2,9 @@ import { TState } from '..';
 import { NameSpace, RequestStatus } from '../../const';
 import { TOffers } from '../../types/offers';
 
-export const getnearbyOffers = (state: TState): TOffers =>
-  state[NameSpace.NearByOffersData].nearbyOffers;
+export const getNearByOffers = (state: Pick<TState, NameSpace.NearByOffersData>): TOffers =>
+  state[NameSpace.NearByOffersData].nearByOffers;
 
-export const getnearbyOffersStatus = (state: TState): RequestStatus =>
-  state[NameSpace.NearByOffersData].nearbyOffersStatus;
+export const getNearByOffersStatus = (state: Pick<TState, NameSpace.NearByOffersData>): RequestStatus =>
+  state[NameSpace.NearByOffersData].nearByOffersStatus;
 

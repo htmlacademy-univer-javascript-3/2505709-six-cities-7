@@ -1,12 +1,12 @@
 
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes';
-import Header from '../../components/header';
+import Header from '../../components/header/header';
 import { useAppSelector } from '../../store/store-hooks';
 import { getFavoriteOffers, getFavoriteOffersStatus } from '../../store/favorite-offers/favorite-offers-selectors';
 import Spinner from '../../components/spinner/spinner';
-import FavoritesEmptySection from '../../components/favorites-page-components/favorites-empty-section';
-import FavoritesMainSection from '../../components/favorites-page-components/favorites-main-section';
+import FavoritesEmptySection from '../../components/favorites-main-section/favorites-empty-section';
+import FavoritesMainSection from '../../components/favorites-main-section/favorites-main-section';
 
 
 function Favorites() {

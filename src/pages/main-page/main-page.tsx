@@ -1,16 +1,16 @@
 import { useState } from 'react';
 
-import CitiesList from '../../components/cities-list';
+import CitiesList from '../../components/cities-list/cities-list';
 
 import { CITIES, SortType } from '../../const';
 
 import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
-import { changeCity } from '../../store/offers/offers-slice';
+import { changeCity } from '../../store/offers/offers';
 
-import Header from '../../components/header';
-import MainSection from '../../components/main-page-components/main-section';
+import Header from '../../components/header/header';
+import MainSection from '../../components/main-section/main-section';
 import { getCity, getOffers, getOffersStatus } from '../../store/offers/offers-selectors';
-import MainEmptySection from '../../components/main-page-components/main-empty-section';
+import MainEmptySection from '../../components/main-section/main-empty-section';
 
 function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();

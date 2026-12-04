@@ -1,5 +1,5 @@
 import { NameSpace } from '../../const';
 import { TState } from '..';
 
-export const getError = (state: TState): string | null =>
+export const getError = (state: Pick<TState, NameSpace.AppErrorData>): string | null =>
   state[NameSpace.AppErrorData].error;

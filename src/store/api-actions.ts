@@ -3,7 +3,7 @@ import type { AppDispatch, TState } from '.';
 import axios, { AxiosInstance } from 'axios';
 import { TOffer, TOffers } from '../types/offers';
 import { APIRoute, TIMEOUT_SHOW_ERROR } from '../const';
-import { setError } from './app-error/app-error-slice';
+import { setError } from './app-error/app-error';
 import { AuthData } from '../types/auth-data';
 import { UserData } from '../types/user-data';
 import { dropToken, saveToken } from '../services/token';

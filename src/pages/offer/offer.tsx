@@ -2,7 +2,7 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 
-import OfferContent from '../../components/offer-components/OfferContent';
+import OfferContent from '../../components/offer-content/offer-content';
 
 
 function Offer() {
