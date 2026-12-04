@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import CitiesList from './cities-list';
 
@@ -21,5 +22,19 @@ describe('CitiesList', () => {
     cities.filter((city) => city !== currentCity).forEach((city) => {
       expect(list.getByRole('link', { name: city })).not.toHaveClass('tabs__item--active');
     });
+  });
+
+  it('should notify the parent of the clicked city', async () => {
+    const user = userEvent.setup();
+    const onCityChange = vi.fn();
+    render(
+      <MemoryRouter>
+        <CitiesList cities={['Paris', 'Amsterdam']} currentCity="Paris" onCityChange={onCityChange} />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Amsterdam' }));
+
+    expect(onCityChange.mock.calls).toEqual([['Amsterdam']]);
   });
 });
