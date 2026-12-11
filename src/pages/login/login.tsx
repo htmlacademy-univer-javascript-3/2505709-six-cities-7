@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { CITIES } from '../../const';
 import Header from '../../components/header/header';
 import { changeCity } from '../../store/offers/offers';
-import { useAppDispatch } from '../../store/store-hooks';
+import { useAppDispatch } from '../../store';
 
 function Login() {
   const dispatch = useAppDispatch();

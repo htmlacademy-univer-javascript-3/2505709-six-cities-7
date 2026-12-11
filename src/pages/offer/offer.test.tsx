@@ -1,19 +1,20 @@
 import { FavoriteOffersSlice } from '../../store/favorite-offers/favorite-offers';
 import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import leaflet from 'leaflet';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { APIRoute, AuthorizationStatus, NameSpace } from '../../const';
 import { UserProcessSlice } from '../../store/user-process/user-process';
-import { TOfferDetails } from '../../types/offer-details';
-import { TOffers } from '../../types/offers';
+import type { TOfferDetails, TOffers } from '../../types';
 import { createDeferred, createTestStore, makeOffer, renderWithStore } from '../../utils/test-utils';
 import NotFound from '../not-found/not-found';
 import Offer from './offer';
 
-vi.mock('../../components/map/map', () => ({ default: () => <div data-testid="offer-map" /> }));
-
 describe('Offer page and content', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
   const offer: TOfferDetails = {
     ...makeOffer({ isPremium: true }),
@@ -109,6 +110,37 @@ describe('Offer page and content', () => {
       `${APIRoute.Offers}/${nextOffer.id}/nearby`,
       `${APIRoute.Comments}/${nextOffer.id}`,
     ]);
+  });
+
+  it('should show just the active marker at the current offer when there are no nearby offers', async () => {
+    const marker = vi.spyOn(leaflet, 'marker');
+    const location = { latitude: 48.877, longitude: 2.364, zoom: 13 };
+    const { container } = renderOfferPage({ ...offer, location });
+
+    await waitFor(() => expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(1));
+    expect(marker).toHaveBeenCalledWith([location.latitude, location.longitude], expect.anything());
+    expect(container.querySelector('.leaflet-marker-icon')).toHaveAttribute('src', 'img/pin-active.svg');
+    expect(screen.queryByRole('heading', { name: 'Other places in the neighbourhood' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+  });
+
+  it('should keep the current marker active when hovering over the first three nearby offers', async () => {
+    const user = userEvent.setup();
+    const nearby = Array.from({ length: 4 }, (_, index) => makeOffer({
+      id: `nearby-${index}`,
+      title: `Nearby place ${index}`,
+      location: { ...offer.location, latitude: offer.location.latitude + (index + 1) * 0.001 },
+    }));
+    const { container } = renderOfferPage(offer, { nearby });
+    const cards = await screen.findAllByRole('article');
+    const getMarkerIcons = () => Array.from(container.querySelectorAll('.leaflet-marker-icon'), (icon) => icon.getAttribute('src'));
+    const expectedIcons = ['img/pin-active.svg', 'img/pin.svg', 'img/pin.svg', 'img/pin.svg'];
+
+    expect(cards).toHaveLength(3);
+    expect(screen.queryByText(nearby[3].title)).not.toBeInTheDocument();
+    expect(getMarkerIcons()).toEqual(expectedIcons);
+    await user.hover(cards[0]);
+    expect(getMarkerIcons()).toEqual(expectedIcons);
   });
 
   it('should show the 404 page in place when the requested offer does not exist', async () => {

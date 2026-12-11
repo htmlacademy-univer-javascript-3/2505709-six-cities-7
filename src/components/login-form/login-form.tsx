@@ -1,6 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
-import { store } from '../../store';
-import { loginAction } from '../../store/api-actions';
+import { loginAction, store } from '../../store';
 type LoginFormData = {
   email: string;
   password: string;

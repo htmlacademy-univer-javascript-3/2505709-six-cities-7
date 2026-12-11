@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { useAppDispatch } from '../../store/store-hooks';
-import { checkAuthAction } from '../../store/api-actions';
+import { checkAuthAction, useAppDispatch } from '../../store';
 
 export default function useCheckAuth() {
 

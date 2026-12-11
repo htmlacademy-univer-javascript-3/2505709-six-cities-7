@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { attachErrorNotification, createAPI } from '../services/api';
-import { processErrorHandle } from '../services/process-error-handle';
+import { attachErrorNotification, createAPI } from '../services';
+import { processErrorHandle } from './app-error/process-error-handle';
 import { rootReducer } from './root-reducer';
 
 export const api = createAPI();

@@ -1,6 +1,6 @@
 import type { AppDispatch } from '../store';
-import { setError } from '../store/app-error/app-error';
-import { clearErrorAction } from '../store/api-actions';
+import { setError } from './app-error';
+import { clearErrorAction } from '../api-actions';
 
 let cancelClear: (() => void) | undefined;
 

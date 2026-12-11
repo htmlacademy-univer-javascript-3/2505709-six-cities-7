@@ -1,7 +1,6 @@
 import { FormEvent, ChangeEvent, useState, useRef, Fragment } from 'react';
 import { TCommentFormData } from '../../../types/comments';
-import { useAppDispatch, useAppSelector } from '../../../store/store-hooks';
-import { sendComment } from '../../../store/api-actions';
+import { sendComment, useAppDispatch, useAppSelector } from '../../../store';
 import { getOfferDetailsId } from '../../../store/offer-details/offer-details.selectors';
 
 const MIN_COMMENT_LENGTH = 50;

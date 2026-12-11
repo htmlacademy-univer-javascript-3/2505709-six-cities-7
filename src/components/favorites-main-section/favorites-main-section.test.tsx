@@ -6,11 +6,11 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useAppSelector } from '../../store/store-hooks';
+import { useAppSelector } from '../../store';
 import { getMockOffers } from '../../utils/mocks';
 import FavoritesMainSection from './favorites-main-section';
 
-vi.mock('../../store/store-hooks', () => ({
+vi.mock('../../store', () => ({
   useAppSelector: vi.fn(),
 }));
 

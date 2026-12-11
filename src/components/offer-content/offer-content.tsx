@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useFavorite } from '../../hooks/use-favorite/use-favorite';
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
+import { fetchComments, fetchNearbyOffers, fetchOfferDetails, useAppDispatch, useAppSelector } from '../../store';
 import { getOfferDetails, getOfferDetailsError, getOfferDetailsId, getOfferDetailsStatus } from '../../store/offer-details/offer-details.selectors';
-import { fetchComments, fetchNearbyOffers, fetchOfferDetails } from '../../store/api-actions';
 import Spinner from '../spinner/spinner';
 import NotFound from '../../pages/not-found/not-found';
 import Header from '../header/header';
 import CommentsSection from './comments-section/comments-section';
 import MapAndOffersNearSection from './map-and-offers-near-section/map-and-offers-near-section';
 import { RequestStatus } from '../../const';
-import { getStarWidth } from '../../utils/rating';
+import { getStarWidth } from '../../utils';
 
 type OfferContentProps = {
   id: string;

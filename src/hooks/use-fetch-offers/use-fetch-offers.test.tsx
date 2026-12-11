@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { Provider } from 'react-redux';
 import { APIRoute, AuthorizationStatus, NameSpace, RequestStatus } from '../../const';
-import { checkAuthAction, logoutAction } from '../../store/api-actions';
+import { checkAuthAction, logoutAction } from '../../store';
 import { UserProcessSlice } from '../../store/user-process/user-process';
 import { createTestStore, makeOffer } from '../../utils/test-utils';
 import useFetchOffers from './use-fetch-offers';

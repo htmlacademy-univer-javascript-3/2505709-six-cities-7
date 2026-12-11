@@ -1,4 +1,4 @@
-import { useAppSelector } from '../../store/store-hooks';
+import { useAppSelector } from '../../store';
 import { getError } from '../../store/app-error/app-error-selectors';
 import './error-message.css';
 

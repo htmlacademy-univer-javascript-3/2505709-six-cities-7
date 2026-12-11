@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { getFavoriteOffersStatus } from '../../store/favorite-offers/favorite-offers-selectors';
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
+import { fetchFavoriteOffers, fetchOffers, useAppDispatch, useAppSelector } from '../../store';
 import { getOffersStatus } from '../../store/offers/offers-selectors';
-import { fetchFavoriteOffers, fetchOffers } from '../../store/api-actions';
 import { getAuthorizationStatus } from '../../store/user-process/user-process-selectors';
 import { AuthorizationStatus, RequestStatus } from '../../const';
 

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { TOffer } from '../../types/offers';
+import type { TOffer } from '../../types';
 import { useFavorite } from '../../hooks/use-favorite/use-favorite';
 import { memo } from 'react';
 import { getOfferPath } from '../../routes';
-import { getStarWidth } from '../../utils/rating';
+import { getStarWidth } from '../../utils';
 
 type OfferDataProps = {
   offerData: TOffer;

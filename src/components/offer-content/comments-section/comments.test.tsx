@@ -1,10 +1,10 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import { getComments } from '../../../store/comments/comments-selectors';
 import { getMockComments } from '../../../utils/mocks';
 import Comments from './comments';
-vi.mock('../../../store/store-hooks', () => ({
+vi.mock('../../../store', () => ({
   useAppSelector: vi.fn(),
 }));
 

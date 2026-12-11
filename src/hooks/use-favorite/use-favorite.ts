@@ -1,6 +1,5 @@
 import { getFavoriteOffers } from '../../store/favorite-offers/favorite-offers-selectors';
-import { changeOfferFavoriteStatus } from '../../store/api-actions';
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
+import { changeOfferFavoriteStatus, useAppDispatch, useAppSelector } from '../../store';
 import { AuthorizationStatus } from '../../const';
 import { ROUTES } from '../../routes';
 import { useNavigate } from 'react-router-dom';

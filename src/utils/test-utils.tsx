@@ -4,11 +4,13 @@ import MockAdapter from 'axios-mock-adapter';
 import { ReactElement } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
-import { TState } from '../store';
-import { attachErrorNotification, createAPI } from '../services/api';
+import type { TState } from '../store';
+import { attachErrorNotification, createAPI } from '../services';
 import { setError } from '../store/app-error/app-error';
 import { rootReducer } from '../store/root-reducer';
-import { TOffer } from '../types/offers';
+import type { TOffer } from '../types';
+
+export { createDeferred } from './create-deferred';
 
 export function createTestStore(preloadedState?: PreloadedState<TState>) {
   const api = createAPI();
@@ -48,12 +50,4 @@ export function makeOffer(overrides: Partial<TOffer> = {}): TOffer {
     rating: 4,
     ...overrides,
   };
-}
-
-export function createDeferred<T>() {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>((finish) => {
-    resolve = finish;
-  });
-  return { promise, resolve };
 }

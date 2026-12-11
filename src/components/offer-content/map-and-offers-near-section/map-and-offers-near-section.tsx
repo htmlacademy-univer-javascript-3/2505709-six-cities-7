@@ -1,4 +1,4 @@
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import Spinner from '../../spinner/spinner';
 import OffersNear from './offers-near-section';
 import Map from '../../map/map';

@@ -4,7 +4,7 @@ import CitiesList from '../../components/cities-list/cities-list';
 
 import { CITIES, RequestStatus, SortType } from '../../const';
 
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
+import { fetchOffers, useAppDispatch, useAppSelector } from '../../store';
 import { changeCity } from '../../store/offers/offers';
 
 import Header from '../../components/header/header';
@@ -12,7 +12,6 @@ import MainSection from '../../components/main-section/main-section';
 import { getCity, getOffers, getOffersStatus } from '../../store/offers/offers-selectors';
 import MainEmptySection from '../../components/main-section/main-empty-section';
 import Spinner from '../../components/spinner/spinner';
-import { fetchOffers } from '../../store/api-actions';
 
 function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();

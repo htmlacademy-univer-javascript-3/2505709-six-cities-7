@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import {
   getNearByOffers,
   getNearByOffersStatus,
@@ -13,7 +13,7 @@ import Map from '../../map/map';
 import OffersNear from './offers-near-section';
 import MapAndOffersNearSection from './map-and-offers-near-section';
 
-vi.mock('../../../store/store-hooks', () => ({
+vi.mock('../../../store', () => ({
   useAppSelector: vi.fn(),
 }));
 

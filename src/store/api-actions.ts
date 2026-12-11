@@ -1,16 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import type { AppDispatch, TState } from '.';
+import type { AppDispatch, TState } from './store';
 import axios, { AxiosInstance } from 'axios';
-import { TOffer, TOffers } from '../types/offers';
+import type {
+  AuthData, OfferLoadError, TComment, TCommentFormData, TFavoriteData,
+  TOffer, TOfferDetails, TOffers, UserData,
+} from '../types';
 import { APIRoute, AuthorizationStatus, NameSpace, RequestStatus, TIMEOUT_SHOW_ERROR } from '../const';
 import { setError } from './app-error/app-error';
-import { AuthData } from '../types/auth-data';
-import { UserData } from '../types/user-data';
-import { dropToken, saveToken } from '../services/token';
-import type { OfferLoadError, TOfferDetails } from '../types/offer-details';
-import { TComment, TCommentFormData } from '../types/comments';
-import { TFavoriteData } from '../types/favorite-data';
-import { getApiErrorMessage } from '../services/api';
+import { dropToken, getApiErrorMessage, saveToken } from '../services';
 
 
 export const fetchOffers = createAsyncThunk<TOffers, undefined, {
