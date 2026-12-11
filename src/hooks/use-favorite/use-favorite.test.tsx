@@ -1,3 +1,4 @@
+import { FavoriteOffersSlice } from '../../store/favorite-offers/favorite-offers';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { Provider } from 'react-redux';
@@ -15,6 +16,7 @@ describe('useFavorite', () => {
     const { store, apiMock } = createTestStore({
       [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus },
       [NameSpace.FavoriteOffersData]: {
+        ...FavoriteOffersSlice.getInitialState(),
         favoriteOffers: initiallyFavorite ? [offer] : [],
         favoriteOffersStatus: 'success',
       },
@@ -52,19 +54,18 @@ describe('useFavorite', () => {
   it.each([
     { initiallyFavorite: false, status: 1, expectedFavorite: true },
     { initiallyFavorite: true, status: 0, expectedFavorite: false },
-  ])('should send status $status and reflect the reloaded favorites', async ({ initiallyFavorite, status, expectedFavorite }) => {
+  ])('should send status $status and reflect the server confirmation', async ({ initiallyFavorite, status, expectedFavorite }) => {
     const { result, offer, apiMock } = renderFavorite(AuthorizationStatus.Auth, initiallyFavorite);
     const updatedOffer = { ...offer, isFavorite: expectedFavorite };
     const endpoint = `${APIRoute.Favorite}/${offer.id}/${status}`;
     apiMock.onPost(endpoint).reply(200, updatedOffer);
-    apiMock.onGet(APIRoute.Favorite).reply(200, expectedFavorite ? [updatedOffer] : []);
 
     expect(result.current.isFavorite).toBe(initiallyFavorite);
     act(() => result.current.handleFavoriteClick());
 
     await waitFor(() => expect(result.current.isFavorite).toBe(expectedFavorite));
     expect(apiMock.history.post.map(({ url }) => url)).toEqual([endpoint]);
-    expect(apiMock.history.get.map(({ url }) => url)).toEqual([APIRoute.Favorite]);
+    expect(apiMock.history.get).toHaveLength(0);
     expect(result.current.pathname).toBe('/');
   });
 

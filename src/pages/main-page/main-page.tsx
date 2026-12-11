@@ -2,15 +2,16 @@ import { useState } from 'react';
 
 import CitiesList from '../../components/cities-list/cities-list';
 
-import { CITIES, SortType } from '../../const';
+import { CITIES, RequestStatus, SortType } from '../../const';
 
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
+import { fetchOffers, useAppDispatch, useAppSelector } from '../../store';
 import { changeCity } from '../../store/offers/offers';
 
 import Header from '../../components/header/header';
 import MainSection from '../../components/main-section/main-section';
 import { getCity, getOffers, getOffersStatus } from '../../store/offers/offers-selectors';
 import MainEmptySection from '../../components/main-section/main-empty-section';
+import Spinner from '../../components/spinner/spinner';
 
 function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -28,7 +29,7 @@ function MainPage(): JSX.Element {
   const [sortType, setSortType] = useState(SortType.Popular);
 
   switch (sortType) {
-    case SortType.PriceLowToHight:
+    case SortType.PriceLowToHigh:
       sortedOffers.sort((a, b) => a.price - b.price);
       break;
 
@@ -50,11 +51,22 @@ function MainPage(): JSX.Element {
     dispatch(changeCity(city));
   };
 
+  const isEmpty = offersStatus === RequestStatus.Success && offersData.length === 0;
+  const hasError = offersStatus === RequestStatus.Error;
+  const isLoading = offersStatus === RequestStatus.Idle || offersStatus === RequestStatus.Loading;
+  const retry = () => {
+    void dispatch(fetchOffers());
+  };
+
+  if (isLoading) {
+    return <Spinner />;
+  }
+
 
   return (
     <div className="page page--gray page--main">
       <Header />
-      <main className="page__main page__main--index">
+      <main className={`page__main page__main--index${isEmpty ? ' page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">
           Cities
         </h1>
@@ -68,7 +80,7 @@ function MainPage(): JSX.Element {
           </section>
         </div>
 
-        {offersStatus !== 'error' ?
+        {!hasError && !isEmpty && (
           <MainSection
             offersData={offersData}
             currentCity={currentCity}
@@ -76,8 +88,14 @@ function MainPage(): JSX.Element {
             setSortType={setSortType}
             sortedOffers={sortedOffers}
           />
-          :
-          <MainEmptySection currentCity={currentCity} />}
+        )}
+        {isEmpty && <MainEmptySection currentCity={currentCity} />}
+        {hasError && (
+          <section className="container">
+            <h2>Could not load offers</h2>
+            <button type="button" className="button" onClick={retry}>Try again</button>
+          </section>
+        )}
       </main>
     </div>
   );

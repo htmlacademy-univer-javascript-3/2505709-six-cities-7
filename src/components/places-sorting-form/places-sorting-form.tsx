@@ -1,82 +1,57 @@
 import { useState } from 'react';
 import { SortType } from '../../const';
-
+import './places-sorting-form.css';
 
 type PlacesSortingFormProps = {
   currentSort: SortType;
   onSortChange: (sortType: SortType) => void;
 };
 
+const SORT_LABELS = {
+  [SortType.Popular]: 'Popular',
+  [SortType.PriceLowToHigh]: 'Price: low to high',
+  [SortType.PriceHighToLow]: 'Price: high to low',
+  [SortType.TopRated]: 'Top rated first',
+} as const;
 
-function PlacesSortingForm({
-  currentSort,
-  onSortChange,
-}: PlacesSortingFormProps) {
-
-  const [isVisible, setIsvisible] = useState(true);
-
+function PlacesSortingForm({ currentSort, onSortChange }: PlacesSortingFormProps) {
+  const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <form className="places__sorting">
-      <div onClick={() => setIsvisible(!isVisible)}>
-        <span className="places__sorting-caption">
-          Sort by
-        </span>
-
-        <span className="places__sorting-type" tabIndex={0}>
-          {currentSort}
-        </span>
-      </div>
-
-      {isVisible &&
+    <div className="places__sorting">
+      <button
+        className="places__sorting-control"
+        type="button"
+        aria-expanded={isVisible}
+        onClick={() => setIsVisible((visible) => !visible)}
+      >
+        <span className="places__sorting-caption">Sort by</span>{' '}
+        <span className="places__sorting-type">{SORT_LABELS[currentSort]}</span>
+      </button>
+      {isVisible && (
         <ul className="places__options places__options--custom places__options--opened">
-          <li
-            className="places__option"
-            tabIndex={0}
-            onClick={() => {
-              onSortChange(SortType.Popular);
-              setIsvisible(!isVisible);
-            }}
-          >
-            Popular
-          </li>
-
-          <li
-            className="places__option"
-            tabIndex={0}
-            onClick={() => {
-              onSortChange(SortType.PriceLowToHight);
-              setIsvisible(!isVisible);
-            }}
-          >
-            Price: low to high
-          </li>
-
-          <li
-            className="places__option"
-            tabIndex={0}
-            onClick={() => {
-              onSortChange(SortType.PriceHighToLow);
-              setIsvisible(!isVisible);
-            }}
-          >
-            Price: high to low
-          </li>
-
-          <li
-            className="places__option"
-            tabIndex={0}
-            onClick={() => {
-              onSortChange(SortType.TopRated);
-              setIsvisible(!isVisible);
-            }}
-          >
-            Top rated first
-          </li>
-        </ul>}
-
-    </form >
+          {Object.values(SortType).map((sortType) => (
+            <li
+              key={sortType}
+              className={`places__option${sortType === currentSort ? ' places__option--active' : ''}`}
+            >
+              <button
+                className="places__sorting-control"
+                type="button"
+                aria-pressed={sortType === currentSort}
+                onClick={() => {
+                  onSortChange(sortType);
+                  setIsVisible(false);
+                }}
+              >
+                {SORT_LABELS[sortType]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
-export default PlacesSortingForm;
 
+export default PlacesSortingForm;

@@ -1,15 +1,31 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance } from 'axios';
+import { APIRoute } from '../const';
 import { getToken } from './token';
-import { processErrorHandle } from './process-error-handle';
 
-type DetailMessageType = {
-  type: string;
-  message: string;
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    errorNotification?: 'silent' | 'ignore-404';
+  }
 }
 
 
 const BACKEND_URL = 'https://14.design.htmlacademy.pro/six-cities';
 const REQUEST_TIMEOUT = 5000;
+
+export function getApiErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<unknown>(error)) {
+    const body = error.response?.data;
+    if (typeof body === 'object' && body !== null && 'message' in body &&
+        typeof body.message === 'string' && body.message.trim()) {
+      return body.message;
+    }
+    if (!error.response) {
+      return 'Could not reach the server. Check your connection and try again.';
+    }
+  }
+
+  return 'The request could not be completed. Please try again.';
+}
 
 export const createAPI = (): AxiosInstance => {
   const api = axios.create({
@@ -18,7 +34,7 @@ export const createAPI = (): AxiosInstance => {
   });
 
   api.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => {
+    (config) => {
       const token = getToken();
 
       if (token && config.headers) {
@@ -28,18 +44,26 @@ export const createAPI = (): AxiosInstance => {
     },
   );
 
+  return api;
+};
+
+export function attachErrorNotification(api: AxiosInstance, notifyError: (message: string) => void) {
   api.interceptors.response.use(
     (response) => response,
-    (error: AxiosError<DetailMessageType>) => {
-      if (error.response) {
-        const detailMessage = (error.response.data);
+    (error: unknown) => {
+      if (!axios.isCancel(error)) {
+        const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+        const config = axios.isAxiosError(error) ? error.config : undefined;
+        const isGuestCheck = status === 401 && config?.method === 'get' && config.url === APIRoute.Login;
+        const isSilent = config?.errorNotification === 'silent' ||
+          (status === 404 && config?.errorNotification === 'ignore-404');
 
-        processErrorHandle(detailMessage.message);
+        if (!isGuestCheck && !isSilent) {
+          notifyError(getApiErrorMessage(error));
+        }
       }
 
       throw error;
     }
   );
-
-  return api;
-};
+}

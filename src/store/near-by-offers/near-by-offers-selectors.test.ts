@@ -1,3 +1,4 @@
+import { NearByOffersSlice } from './near-by-offers';
 import { NameSpace, RequestStatus } from '../../const';
 import { getMockOffers } from '../../utils/mocks';
 import { getNearByOffers, getNearByOffersStatus } from './near-by-offers-selectors';
@@ -5,6 +6,7 @@ import { getNearByOffers, getNearByOffersStatus } from './near-by-offers-selecto
 describe('Near by offers selector', () => {
   const state = {
     [NameSpace.NearByOffersData]: {
+      ...NearByOffersSlice.getInitialState(),
       nearByOffers: getMockOffers(),
       nearByOffersStatus: 'idle' as RequestStatus
     }

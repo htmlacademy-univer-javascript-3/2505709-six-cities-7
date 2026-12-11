@@ -23,9 +23,7 @@ function MainSection({
 
   const [activeOfferId, setActiveOfferId] = useState('');
   const handleCardHover = useCallback((id: string) => {
-    if (id !== activeOfferId) {
-      setActiveOfferId(id);
-    }
+    setActiveOfferId(id);
   }, []);
 
   const handleCardLeave = useCallback(() => {

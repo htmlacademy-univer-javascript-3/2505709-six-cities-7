@@ -1,12 +1,17 @@
-import { TState } from '..';
-import { NameSpace, RequestStatus } from '../../const';
-import { TOfferDetails } from '../../types/offerDetails';
+import { NameSpace, type RequestStatus } from '../../const';
+import type { OfferLoadError, TOfferDetails } from '../../types/offer-details';
+import type { TOfferDetailsSlice } from './offer-details';
 
-export const getOfferDetails = (state: Pick<TState, NameSpace.OfferDetailsData>): TOfferDetails | null =>
+type OfferDetailsState = Record<NameSpace.OfferDetailsData, TOfferDetailsSlice>;
+
+export const getOfferDetails = (state: OfferDetailsState): TOfferDetails | null =>
   state[NameSpace.OfferDetailsData].offerDetails;
 
-export const getOfferDetailsId = (state: Pick<TState, NameSpace.OfferDetailsData>): string | null =>
+export const getOfferDetailsId = (state: OfferDetailsState): string | null =>
   state[NameSpace.OfferDetailsData].offerDetailsId;
 
-export const getOfferDetailsStatus = (state: Pick<TState, NameSpace.OfferDetailsData>): RequestStatus =>
+export const getOfferDetailsStatus = (state: OfferDetailsState): RequestStatus =>
   state[NameSpace.OfferDetailsData].offerDetailsStatus;
+
+export const getOfferDetailsError = (state: OfferDetailsState): OfferLoadError | null =>
+  state[NameSpace.OfferDetailsData].offerDetailsError;

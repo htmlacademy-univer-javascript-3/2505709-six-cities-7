@@ -1,9 +1,9 @@
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import Spinner from '../../spinner/spinner';
 import OffersNear from './offers-near-section';
 import Map from '../../map/map';
-import { TOfferDetails } from '../../../types/offerDetails';
-import { TOffer } from '../../../types/offers';
+import { TOfferDetails } from '../../../types/offer-details';
+import { RequestStatus } from '../../../const';
 import { getNearByOffers, getNearByOffersStatus } from '../../../store/near-by-offers/near-by-offers-selectors';
 
 type MapAndOffersNearSectionProps = {
@@ -12,20 +12,20 @@ type MapAndOffersNearSectionProps = {
 export default function MapAndOffersNearSection({ currentOffer }: MapAndOffersNearSectionProps) {
   const nearbyOffers = useAppSelector(getNearByOffers);
   const nearbyOffersStatus = useAppSelector(getNearByOffersStatus);
-  const offersForMap = [currentOffer as TOffer, ...nearbyOffers];
+  const offersForMap = [currentOffer, ...nearbyOffers];
 
-  if (nearbyOffersStatus === 'idle' || nearbyOffersStatus === 'loading') {
+  if (nearbyOffersStatus === RequestStatus.Idle || nearbyOffersStatus === RequestStatus.Loading) {
     return <Spinner />;
   }
 
-  if (nearbyOffersStatus === 'error' || nearbyOffers.length === 0) {
+  if (nearbyOffersStatus === RequestStatus.Error) {
     return null;
   }
 
   return (
     <div className='container'>
       <Map offersData={offersForMap} activeOfferId={currentOffer.id} />
-      <OffersNear nearbyOffers={nearbyOffers} />
+      {nearbyOffers.length > 0 && <OffersNear nearbyOffers={nearbyOffers} />}
     </div>
 
   );

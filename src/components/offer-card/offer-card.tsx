@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
-import { TOffer } from '../../types/offers';
+import type { TOffer } from '../../types';
 import { useFavorite } from '../../hooks/use-favorite/use-favorite';
-import React from 'react';
+import { memo } from 'react';
+import { getOfferPath } from '../../routes';
+import { getStarWidth } from '../../utils';
 
 type OfferDataProps = {
   offerData: TOffer;
@@ -10,10 +12,11 @@ type OfferDataProps = {
   variant?: 'default' | 'favorites';
 }
 
-function OfferCard({ offerData, onHover, onLeave, variant = 'default' }: OfferDataProps) {
+const OfferCard = memo(({ offerData, onHover, onLeave, variant = 'default' }: OfferDataProps) => {
 
 
-  const { isFavorite, handleFavoriteClick } = useFavorite(offerData.id);
+  const { isFavorite, isPending, handleFavoriteClick } = useFavorite(offerData.id);
+  const offerPath = getOfferPath(offerData.id);
 
   const cardSettings = variant === 'favorites'
     ? {
@@ -38,7 +41,7 @@ function OfferCard({ offerData, onHover, onLeave, variant = 'default' }: OfferDa
           <span>Premium</span>
         </div>)}
       <div className={cardSettings.imageWrapperClass}>
-        <Link to={`/offer/${offerData.id}`}>
+        <Link to={offerPath}>
           <img className="place-card__image" src={offerData.previewImage} width={cardSettings.width} height={cardSettings.height} alt="Place image" />
         </Link>
       </div>
@@ -52,6 +55,8 @@ function OfferCard({ offerData, onHover, onLeave, variant = 'default' }: OfferDa
             onClick={handleFavoriteClick} className={`place-card__bookmark-button button
               ${isFavorite ? 'place-card__bookmark-button--active' : ''}`}
             type="button"
+            disabled={isPending}
+            aria-pressed={isFavorite}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>
@@ -61,17 +66,19 @@ function OfferCard({ offerData, onHover, onLeave, variant = 'default' }: OfferDa
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: 80 }}></span>
+            <span style={{ width: getStarWidth(offerData.rating) }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>
         <h2 className="place-card__name">
-          <Link to={`/Offer/${offerData.id}`}>{offerData.title}</Link>
+          <Link to={offerPath}>{offerData.title}</Link>
         </h2>
         <p className="place-card__type">{offerData.type}</p>
       </div>
     </article>
   );
-}
+});
 
-export default React.memo(OfferCard);
+OfferCard.displayName = 'OfferCard';
+
+export default OfferCard;

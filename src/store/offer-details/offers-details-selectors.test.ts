@@ -1,3 +1,4 @@
+import { OfferDetailsSlice } from './offer-details';
 import { NameSpace, RequestStatus } from '../../const';
 import { getMockOfferDetails } from '../../utils/mocks';
 import { getOfferDetails, getOfferDetailsId, getOfferDetailsStatus } from './offer-details.selectors';
@@ -6,6 +7,7 @@ describe('offer details selectors', () => {
   const mockOfferDetails = getMockOfferDetails();
   const state = {
     [NameSpace.OfferDetailsData]: {
+      ...OfferDetailsSlice.getInitialState(),
       offerDetails: mockOfferDetails,
       offerDetailsStatus: 'idle' as RequestStatus,
       offerDetailsId: mockOfferDetails.id

@@ -1,9 +1,6 @@
 import { cleanup, renderHook } from '@testing-library/react';
-import * as actions from '../../store/api-actions';
-import { useAppDispatch } from '../../store/store-hooks';
+import * as store from '../../store';
 import useCheckAuth from './use-check-auth';
-
-vi.mock('../../store/store-hooks', () => ({ useAppDispatch: vi.fn() }));
 
 describe('useCheckAuth', () => {
   afterEach(() => {
@@ -15,8 +12,8 @@ describe('useCheckAuth', () => {
   it('should dispatch the authorization check on mount and only repeat it if dispatch changes', () => {
     const firstDispatch = vi.fn();
     const nextDispatch = vi.fn();
-    const checkAuth = vi.spyOn(actions, 'checkAuthAction');
-    vi.mocked(useAppDispatch).mockReturnValue(firstDispatch);
+    const checkAuth = vi.spyOn(store, 'checkAuthAction');
+    const useAppDispatch = vi.spyOn(store, 'useAppDispatch').mockReturnValue(firstDispatch);
 
     const { rerender } = renderHook(useCheckAuth);
 
@@ -26,7 +23,7 @@ describe('useCheckAuth', () => {
     rerender();
     expect(checkAuth).toHaveBeenCalledTimes(1);
 
-    vi.mocked(useAppDispatch).mockReturnValue(nextDispatch);
+    useAppDispatch.mockReturnValue(nextDispatch);
     rerender();
 
     expect(checkAuth).toHaveBeenCalledTimes(2);

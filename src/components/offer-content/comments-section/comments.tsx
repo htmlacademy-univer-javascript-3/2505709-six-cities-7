@@ -1,6 +1,10 @@
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import { getComments, getCommentsStatus } from '../../../store/comments/comments-selectors';
 import Spinner from '../../spinner/spinner';
+import { RequestStatus } from '../../../const';
+
+const MAX_VISIBLE_COMMENTS = 10;
+const REVIEW_DATE_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 
 function Comments() {
@@ -9,18 +13,18 @@ function Comments() {
   const commentsStatus = useAppSelector(getCommentsStatus);
 
 
-  if (commentsStatus === 'idle' || commentsStatus === 'loading') {
+  if (commentsStatus === RequestStatus.Idle || commentsStatus === RequestStatus.Loading) {
     return <Spinner />;
   }
 
-  if (commentsStatus === 'error' || comments.length === 0) {
+  if (commentsStatus === RequestStatus.Error || comments.length === 0) {
     return null;
   }
   return (
     <>
       <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{comments.length}</span></h2>
       <ul className="reviews__list">
-        {comments.map((comment) => (
+        {[...comments].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, MAX_VISIBLE_COMMENTS).map((comment) => (
           <li key={comment.id} className="reviews__item">
             <div className="reviews__user user">
               <div className="reviews__avatar-wrapper user__avatar-wrapper">
@@ -45,7 +49,9 @@ function Comments() {
               <p className="reviews__text">
                 {comment.comment}
               </p>
-              <time className="reviews__time" dateTime="2019-04-24">{comment.date.slice(0, 10)}</time>
+              <time className="reviews__time" dateTime={comment.date}>
+                {Number.isNaN(Date.parse(comment.date)) ? comment.date : REVIEW_DATE_FORMAT.format(new Date(comment.date))}
+              </time>
             </div>
           </li>
         ))}

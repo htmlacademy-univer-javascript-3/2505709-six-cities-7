@@ -1,13 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useMatch } from 'react-router-dom';
 import { ROUTES } from '../../routes';
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
+import { logoutAction, useAppDispatch, useAppSelector } from '../../store';
 import { AuthorizationStatus } from '../../const';
-import { logoutAction } from '../../store/api-actions';
 import { getAuthorizationStatus, getUserEmail } from '../../store/user-process/user-process-selectors';
 import { getFavoriteOffers } from '../../store/favorite-offers/favorite-offers-selectors';
 
 
 function Header(): JSX.Element {
+  const isMainPage = useMatch(ROUTES.mainPage) !== null;
 
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
   const favoriteOffers = useAppSelector(getFavoriteOffers);
@@ -24,7 +24,7 @@ function Header(): JSX.Element {
       <div className="container">
         <div className="header__wrapper">
           <div className="header__left">
-            <Link className="header__logo-link header__logo-link--active" to={ROUTES.mainPage}>
+            <Link className={`header__logo-link${isMainPage ? ' header__logo-link--active' : ''}`} to={ROUTES.mainPage}>
               <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
             </Link>
           </div>

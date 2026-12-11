@@ -1,3 +1,4 @@
+import { FavoriteOffersSlice } from './favorite-offers';
 import { NameSpace, RequestStatus } from '../../const';
 import { getMockOffers } from '../../utils/mocks';
 import { getFavoriteOffers, getFavoriteOffersStatus } from './favorite-offers-selectors';
@@ -5,6 +6,7 @@ import { getFavoriteOffers, getFavoriteOffersStatus } from './favorite-offers-se
 describe('favorite offers selector', () => {
   const state = {
     [NameSpace.FavoriteOffersData]: {
+      ...FavoriteOffersSlice.getInitialState(),
       favoriteOffers: getMockOffers(),
       favoriteOffersStatus: 'idle' as RequestStatus
     }

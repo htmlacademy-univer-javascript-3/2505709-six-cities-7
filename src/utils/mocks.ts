@@ -1,6 +1,6 @@
 import { TComments } from '../types/comments';
 import { TOffers } from '../types/offers';
-import { TOfferDetails } from '../types/offerDetails';
+import { TOfferDetails } from '../types/offer-details';
 import { random } from 'faker';
 import { Action, ThunkDispatch } from '@reduxjs/toolkit';
 import { TState } from '../store';
@@ -12,9 +12,9 @@ export type AppThunkDispatch = ThunkDispatch<TState, ReturnType<typeof createAPI
 export const extractActionsTypes = (actions: Action<string>[]) => actions.map(({ type }) => type);
 
 export const getMockComments = (count = 3): TComments => {
-  const result: TComments = [];
+  const comments: TComments = [];
   for (let i = 0; i < count; i++) {
-    result.push({
+    comments.push({
       id: random.word(),
       date: random.word(),
       user: {
@@ -26,13 +26,13 @@ export const getMockComments = (count = 3): TComments => {
       rating: random.number(),
     });
   }
-  return result;
+  return comments;
 };
 
 export const getMockOffers = (count = 3): TOffers => {
-  const result: TOffers = [];
+  const offers: TOffers = [];
   for (let i = 0; i < count; i++) {
-    result.push({
+    offers.push({
       id: random.word(),
       title: random.word(),
       type: random.word(),
@@ -56,7 +56,7 @@ export const getMockOffers = (count = 3): TOffers => {
       rating: random.number()
     });
   }
-  return result;
+  return offers;
 };
 
 export const getMockOfferDetails = (): TOfferDetails => ({

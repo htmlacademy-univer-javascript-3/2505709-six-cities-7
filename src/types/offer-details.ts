@@ -1,4 +1,4 @@
-import { TOffer } from './offers';
+import type { TOffer } from './offers';
 
 
 export type THost = {
@@ -15,3 +15,8 @@ export type TOfferDetails = TOffer & {
   images: string[];
   maxAdults: number;
 }
+
+export type OfferLoadError = {
+  status?: number;
+  message: string;
+};
