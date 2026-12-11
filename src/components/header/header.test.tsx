@@ -1,35 +1,39 @@
-import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
-import { AuthorizationStatus, NameSpace } from '../../const';
-import { rootReducer } from '../../store/root-reducer';
+import { cleanup, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Route, Routes } from 'react-router-dom';
+import { APIRoute, AuthorizationStatus, NameSpace } from '../../const';
+import { dropToken, getToken, saveToken } from '../../services/token';
 import { UserProcessSlice } from '../../store/user-process/user-process';
-import { getMockOffers } from '../../utils/mocks';
+import { createTestStore, makeOffer, renderWithStore } from '../../utils/test-utils';
 import Header from './header';
 
 describe('Header', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    dropToken();
+  });
 
   function renderHeader(authorizationStatus: AuthorizationStatus, userEmail: string | null = null) {
-    const store = configureStore({
-      reducer: rootReducer,
-      preloadedState: {
-        [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus, userEmail },
-        [NameSpace.FavoriteOffersData]: {
-          favoriteOffers: userEmail ? getMockOffers(2) : [],
-          favoriteOffersStatus: 'success',
-        },
+    const { store, apiMock } = createTestStore({
+      [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus, userEmail },
+      [NameSpace.FavoriteOffersData]: {
+        favoriteOffers: userEmail ? [makeOffer(), makeOffer({ id: 'second-offer' })] : [],
+        favoriteOffersStatus: 'success',
       },
     });
 
-    render(
-      <Provider store={store}>
-        <MemoryRouter>
-          <Header />
-        </MemoryRouter>
-      </Provider>
+    renderWithStore(
+      <>
+        <Header />
+        <Routes>
+          <Route path="/" element={<h1>Home page</h1>} />
+          <Route path="/login" element={<h1>Sign-in page</h1>} />
+          <Route path="/favorites" element={<h1>Favorites page</h1>} />
+        </Routes>
+      </>, store
     );
+
+    return apiMock;
   }
 
   it('should show a home link and a sign-in link for guests', () => {
@@ -50,5 +54,32 @@ describe('Header', () => {
     expect(within(profileLink).getByText('2')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+  });
+
+  it('should navigate to sign-in and back home through the logo', async () => {
+    const user = userEvent.setup();
+    renderHeader(AuthorizationStatus.NoAuth);
+
+    await user.click(screen.getByRole('link', { name: 'Sign in' }));
+    expect(screen.getByRole('heading', { name: 'Sign-in page' })).toBeVisible();
+
+    await user.click(screen.getByRole('link', { name: '6 cities logo' }));
+    expect(screen.getByRole('heading', { name: 'Home page' })).toBeVisible();
+  });
+
+  it('should navigate to favorites and switch to the guest menu after signing out', async () => {
+    const user = userEvent.setup();
+    saveToken('test-token');
+    const apiMock = renderHeader(AuthorizationStatus.Auth, 'traveler@example.com');
+    apiMock.onDelete(APIRoute.Logout).reply(204);
+
+    await user.click(screen.getByRole('link', { name: /traveler@example\.com/ }));
+    expect(screen.getByRole('heading', { name: 'Favorites page' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(apiMock.history.delete.map(({ url }) => url)).toEqual([APIRoute.Logout]);
+    expect(getToken()).toBe('');
   });
 });

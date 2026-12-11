@@ -1,45 +1,35 @@
-import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
-import { NameSpace } from '../../const';
-import { rootReducer } from '../../store/root-reducer';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Route, Routes } from 'react-router-dom';
+import { APIRoute, AuthorizationStatus, NameSpace } from '../../const';
+import { UserProcessSlice } from '../../store/user-process/user-process';
 import { TOffer } from '../../types/offers';
-import { getMockOffers } from '../../utils/mocks';
+import { createTestStore, makeOffer, renderWithStore } from '../../utils/test-utils';
 import OfferCard from './offer-card';
 
 describe('OfferCard', () => {
   afterEach(cleanup);
 
-  const offer = {
-    ...getMockOffers(1)[0],
-    id: 'canal-studio',
-    title: 'Canal studio',
-    type: 'studio',
-    price: 120,
-    previewImage: '/img/canal-studio.jpg',
-    isPremium: true,
-    isFavorite: false,
-  };
+  const offer = makeOffer({ isPremium: true });
 
-  function renderCard(offerData: TOffer, variant?: 'favorites') {
-    const store = configureStore({
-      reducer: rootReducer,
-      preloadedState: {
-        [NameSpace.FavoriteOffersData]: {
-          favoriteOffers: offerData.isFavorite ? [offerData] : [],
-          favoriteOffersStatus: 'success',
-        },
+  function renderCard(offerData: TOffer, variant?: 'favorites', authorizationStatus = AuthorizationStatus.NoAuth) {
+    const { store, apiMock } = createTestStore({
+      [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus },
+      [NameSpace.FavoriteOffersData]: {
+        favoriteOffers: offerData.isFavorite ? [offerData] : [],
+        favoriteOffersStatus: 'success',
       },
     });
 
-    render(
-      <Provider store={store}>
-        <MemoryRouter>
-          <OfferCard offerData={offerData} variant={variant} />
-        </MemoryRouter>
-      </Provider>
+    renderWithStore(
+      <Routes>
+        <Route path="/" element={<OfferCard offerData={offerData} variant={variant} />} />
+        <Route path={`/offer/${offerData.id}`} element={<h1>Offer details</h1>} />
+        <Route path="/login" element={<h1>Sign in</h1>} />
+      </Routes>, store
     );
+
+    return apiMock;
   }
 
   it('should show the offer details, preview and premium badge in the city layout', () => {
@@ -70,5 +60,39 @@ describe('OfferCard', () => {
     expect(card.getByRole('img', { name: 'Place image' })).toHaveAttribute('width', '150');
     expect(card.getByRole('button', { name: 'To bookmarks' })).toHaveClass('place-card__bookmark-button--active');
     expect(card.queryByText('Premium')).not.toBeInTheDocument();
+  });
+
+  it.each(['Canal studio', 'Place image'])('should open the offer when the user clicks %s', async (name) => {
+    const user = userEvent.setup();
+    renderCard(offer);
+
+    await user.click(screen.getByRole('link', { name }));
+
+    expect(screen.getByRole('heading', { name: 'Offer details' })).toBeVisible();
+  });
+
+  it('should open sign-in when a guest tries to bookmark the offer', async () => {
+    const user = userEvent.setup();
+    const apiMock = renderCard(offer);
+
+    await user.click(screen.getByRole('button', { name: 'To bookmarks' }));
+
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    expect(apiMock.history.post).toHaveLength(0);
+  });
+
+  it('should display an active bookmark after an authorized user saves the offer', async () => {
+    const user = userEvent.setup();
+    const apiMock = renderCard(offer, undefined, AuthorizationStatus.Auth);
+    const endpoint = `${APIRoute.Favorite}/${offer.id}/1`;
+    const favorite = { ...offer, isFavorite: true };
+    apiMock.onPost(endpoint).reply(200, favorite);
+    apiMock.onGet(APIRoute.Favorite).reply(200, [favorite]);
+
+    const bookmark = screen.getByRole('button', { name: 'To bookmarks' });
+    await user.click(bookmark);
+
+    await waitFor(() => expect(bookmark).toHaveClass('place-card__bookmark-button--active'));
+    expect(apiMock.history.post.map(({ url }) => url)).toEqual([endpoint]);
   });
 });
