@@ -46,7 +46,10 @@ describe('MainPage', () => {
     expect(cardTitles()).toEqual([amsterdam.title]);
 
     await user.click(screen.getByRole('link', { name: 'Cologne' }));
-    expect(screen.getByText('0 places to stay in Cologne')).toBeVisible();
+    expect(screen.getByText('No places to stay available')).toBeVisible();
+    expect(screen.getByText(/at the moment in Cologne/)).toBeVisible();
+    expect(screen.getByRole('main')).toHaveClass('page__main--index-empty');
+    expect(screen.queryByLabelText('Highlighted offer')).not.toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 
@@ -55,7 +58,6 @@ describe('MainPage', () => {
     renderMainPage();
 
     const toggle = screen.getByText('Sort by');
-    await user.click(toggle);
     const sortOrders = [
       ['Price: low to high', [budget.title, top.title, first.title]],
       ['Price: high to low', [first.title, top.title, budget.title]],
@@ -65,7 +67,7 @@ describe('MainPage', () => {
 
     for (const [label, expectedTitles] of sortOrders) {
       await user.click(toggle);
-      await user.click(screen.getByText(label));
+      await user.click(screen.getByRole('button', { name: label }));
       expect(cardTitles()).toEqual(expectedTitles);
     }
   });
@@ -83,10 +85,12 @@ describe('MainPage', () => {
     expect(highlightedOffer).toBeEmptyDOMElement();
   });
 
-  it('should render the city-specific empty state when offers fail to load', () => {
+  it('should distinguish a server failure from an empty city and offer a retry', () => {
     renderMainPage('error');
 
-    expect(screen.getByText('We could not find any property available at the moment in Paris')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Could not load offers' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+    expect(screen.queryByText('No places to stay available')).not.toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 });

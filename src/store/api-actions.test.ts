@@ -5,7 +5,9 @@ import MockAdapter from 'axios-mock-adapter';
 import { TState } from '.';
 import { Action } from '@reduxjs/toolkit';
 import { AppThunkDispatch, extractActionsTypes } from '../utils/mocks';
-import { APIRoute } from '../const';
+import { APIRoute, AuthorizationStatus, NameSpace } from '../const';
+import { rootReducer } from './root-reducer';
+import { UserProcessSlice } from './user-process/user-process';
 import {
   checkAuthAction,
   fetchOffers,
@@ -23,9 +25,6 @@ import { saveToken, dropToken } from '../services/token';
 import { setError } from './app-error/app-error';
 import { TIMEOUT_SHOW_ERROR } from '../const';
 
-vi.mock('../services/process-error-handle', () => ({
-  processErrorHandle: vi.fn(),
-}));
 vi.mock('../services/token', () => ({
   getToken: vi.fn(() => ''),
   saveToken: vi.fn(),
@@ -44,7 +43,8 @@ describe('Async actions', () => {
     vi.clearAllMocks();
 
     store = mockStoreCreator({
-      OFFERS_DATA: { offers: [] },
+      ...rootReducer(undefined, { type: 'test/init' }),
+      [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus: AuthorizationStatus.Auth },
     });
   });
 
@@ -104,21 +104,16 @@ describe('Async actions', () => {
 
   describe('changeOfferFavoriteStatus', () => {
     it.each([0, 1] as const)(
-      'should change favorite status to %s and reload favorites',
+      'should return the confirmed offer for favorite status %s without waiting for a read',
       async (status) => {
         const offer = {
           id: 'offer-1',
           isFavorite: status === 1,
         };
-        const favorites = status === 1 ? [offer] : [];
 
         mockAxiosAdapter
           .onPost(`${APIRoute.Favorite}/${offer.id}/${status}`)
           .reply(200, offer);
-
-        mockAxiosAdapter
-          .onGet(APIRoute.Favorite)
-          .reply(200, favorites);
 
         const result = await store.dispatch(
           changeOfferFavoriteStatus({ id: offer.id, status })
@@ -126,8 +121,6 @@ describe('Async actions', () => {
 
         expect(extractActionsTypes(store.getActions())).toEqual([
           changeOfferFavoriteStatus.pending.type,
-          fetchFavoriteOffers.pending.type,
-          fetchFavoriteOffers.fulfilled.type,
           changeOfferFavoriteStatus.fulfilled.type,
         ]);
         expect(result.payload).toEqual(offer);
@@ -150,7 +143,7 @@ describe('Async actions', () => {
       expect(mockAxiosAdapter.history.get).toHaveLength(0);
     });
 
-    it('should fulfill even if reloading favorites fails', async () => {
+    it('should keep the successful change separate from a later failed refresh', async () => {
       const offer = { id: 'offer-1', isFavorite: true };
 
       mockAxiosAdapter
@@ -162,12 +155,13 @@ describe('Async actions', () => {
       const result = await store.dispatch(
         changeOfferFavoriteStatus({ id: 'offer-1', status: 1 })
       );
+      await store.dispatch(fetchFavoriteOffers());
 
       expect(extractActionsTypes(store.getActions())).toEqual([
         changeOfferFavoriteStatus.pending.type,
+        changeOfferFavoriteStatus.fulfilled.type,
         fetchFavoriteOffers.pending.type,
         fetchFavoriteOffers.rejected.type,
-        changeOfferFavoriteStatus.fulfilled.type,
       ]);
       expect(result.payload).toEqual(offer);
     });
@@ -426,7 +420,10 @@ describe('Async actions', () => {
       expect(store.getActions()[2]).toEqual(setError(null));
     });
   });
-  describe('checkaAuthAction', () => {
+  describe('checkAuthAction', () => {
+    beforeEach(() => {
+      store = mockStoreCreator(rootReducer(undefined, { type: 'test/init' }));
+    });
     it('should dispatch "checkAuthAction.pending" and "checkAuthAction.fulfilled" with thunk "checkAuthAction',
       async () => {
         const mockUser = { email: 'test@example.com' };

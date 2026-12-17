@@ -6,7 +6,7 @@ import Offer from '../pages/offer/offer';
 import NotFound from '../pages/not-found/not-found';
 import PrivateRoute from '../components/routes/private-route/private-route';
 import { ROUTES } from '../routes';
-import { useAppSelector } from '../store/store-hooks';
+import { useAppSelector } from '../store';
 import LoadingScreen from '../components/spinner/spinner';
 import { AuthorizationStatus } from '../const';
 import { getOffersStatus } from '../store/offers/offers-selectors';

@@ -1,9 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { AuthorizationStatus } from '../../../const';
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import CommentsSection from './comments-section';
 
-vi.mock('../../../store/store-hooks', () => ({
+vi.mock('../../../store', () => ({
   useAppSelector: vi.fn(),
 }));
 vi.mock('./comments', () => ({

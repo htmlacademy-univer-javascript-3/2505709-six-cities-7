@@ -36,7 +36,7 @@ describe('LoginForm', () => {
     expect(submit).toBeDisabled();
   });
 
-  it('should require a password with letters and digits and without spaces', async () => {
+  it('should require a password with both letters and digits', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
 
@@ -45,7 +45,7 @@ describe('LoginForm', () => {
     const submit = screen.getByRole('button', { name: 'Sign in' });
     await user.type(email, 'traveler@example.com');
 
-    for (const invalidPassword of ['letters', '123456', 'abc 123']) {
+    for (const invalidPassword of ['letters', '123456']) {
       await user.clear(password);
       await user.type(password, invalidPassword);
       expect(submit).toBeDisabled();
@@ -58,7 +58,7 @@ describe('LoginForm', () => {
   it('should send the entered credentials once and save the returned token', async () => {
     const user = userEvent.setup();
     const email = 'traveler@example.com';
-    const password = 'Trip2026';
+    const password = 'Trip 2026';
     apiMock.onPost(APIRoute.Login).reply(200, { email, token: 'test-token', id: 1 });
     render(<LoginForm />);
 

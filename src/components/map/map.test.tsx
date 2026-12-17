@@ -5,7 +5,7 @@ import { makeOffer } from '../../utils/test-utils';
 import Map from './map';
 
 const leafletMock = vi.hoisted(() => {
-  const map = { setView: vi.fn() };
+  const map = { setView: vi.fn(), remove: vi.fn() };
   const tileLayer = { addTo: vi.fn() };
   const marker = { addTo: vi.fn(), remove: vi.fn() };
 
@@ -55,7 +55,7 @@ describe('Map', () => {
       city: { name: 'Amsterdam', location: amsterdamLocation },
       location: amsterdamLocation,
     });
-    const { container, rerender } = render(<Map offersData={parisOffers} activeOfferId="" />, { wrapper: CitiesRouter });
+    const { container, rerender, unmount } = render(<Map offersData={parisOffers} activeOfferId="" />, { wrapper: CitiesRouter });
     const mapElement = container.querySelector('.cities__map');
 
     expect(mapElement).toBeVisible();
@@ -82,5 +82,7 @@ describe('Map', () => {
       icon: 'img/pin.svg',
     });
     expect(leafletMock.marker.addTo).toHaveBeenCalledTimes(3);
+    unmount();
+    expect(leafletMock.map.remove).toHaveBeenCalledTimes(1);
   });
 });

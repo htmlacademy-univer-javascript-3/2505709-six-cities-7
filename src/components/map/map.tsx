@@ -3,19 +3,20 @@ import leaflet, { Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { matchPath, useLocation } from 'react-router-dom';
 import { TOffers } from '../../types/offers';
+import { ROUTES } from '../../routes';
 
 type MapProps = {
   offersData: TOffers;
   activeOfferId: string;
 };
 
-const defaultIcon = leaflet.icon({
+const DEFAULT_ICON = leaflet.icon({
   iconUrl: 'img/pin.svg',
   iconSize: [27, 39],
   iconAnchor: [13, 39],
 });
 
-const activeIcon = leaflet.icon({
+const ACTIVE_ICON = leaflet.icon({
   iconUrl: 'img/pin-active.svg',
   iconSize: [27, 39],
   iconAnchor: [13, 39],
@@ -33,7 +34,7 @@ function Map({
   const { pathname } = useLocation();
 
   const isOfferPage = Boolean(
-    matchPath('/offer/:id', pathname)
+    matchPath(ROUTES.offer, pathname)
   );
 
   useEffect(() => {
@@ -74,7 +75,8 @@ function Map({
   }, [offersData]);
 
   useEffect(() => {
-    if (mapInstanceRef.current === null) {
+    const map = mapInstanceRef.current;
+    if (map === null) {
       return;
     }
 
@@ -91,16 +93,22 @@ function Map({
         {
           icon:
             offer.id === activeOfferId
-              ? activeIcon
-              : defaultIcon,
+              ? ACTIVE_ICON
+              : DEFAULT_ICON,
         }
       );
 
-      marker.addTo(mapInstanceRef.current!);
+      marker.addTo(map);
 
       return marker;
     });
   }, [offersData, activeOfferId]);
+
+  useEffect(() => () => {
+    mapInstanceRef.current?.remove();
+    mapInstanceRef.current = null;
+    markersRef.current = [];
+  }, []);
 
   return (
     <section

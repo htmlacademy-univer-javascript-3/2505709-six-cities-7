@@ -1,18 +1,14 @@
 
-import { Navigate, useParams } from 'react-router-dom';
-import { ROUTES } from '../../routes';
+import { useParams } from 'react-router-dom';
 
 import OfferContent from '../../components/offer-content/offer-content';
+import NotFound from '../not-found/not-found';
 
 
 function Offer() {
   const { id } = useParams();
 
-  if (!id) {
-    return <Navigate to={ROUTES.notFound} replace />;
-  }
-
-  return <OfferContent id={id} />;
+  return id ? <OfferContent key={id} id={id} /> : <NotFound />;
 }
 
 export default Offer;

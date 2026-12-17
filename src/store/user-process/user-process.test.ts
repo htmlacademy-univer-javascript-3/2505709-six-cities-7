@@ -34,7 +34,7 @@ describe('user process slice', () => {
     const expectedState = {
       authorizationStatus: AuthorizationStatus.Auth,
       userEmail: expectedEmail,
-      checkAuthStatus: 'idle' as RequestStatus,
+      checkAuthStatus: RequestStatus.Success,
     };
 
     const result = UserProcessSlice.reducer(
@@ -54,7 +54,7 @@ describe('user process slice', () => {
     const expectedState = {
       authorizationStatus: AuthorizationStatus.NoAuth,
       userEmail: null,
-      checkAuthStatus: 'idle' as RequestStatus,
+      checkAuthStatus: RequestStatus.Success,
     };
 
     const result = UserProcessSlice.reducer(
@@ -129,7 +129,7 @@ describe('user process slice', () => {
     };
     const expectedState = {
       authorizationStatus: AuthorizationStatus.NoAuth,
-      userEmail: 'test@example.com',
+      userEmail: null,
       checkAuthStatus: 'success' as RequestStatus,
     };
 

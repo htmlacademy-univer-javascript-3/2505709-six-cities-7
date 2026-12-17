@@ -1,3 +1,4 @@
+import { FavoriteOffersSlice } from '../../store/favorite-offers/favorite-offers';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
@@ -19,7 +20,10 @@ describe('Favorites page', () => {
         authorizationStatus: AuthorizationStatus.Auth,
         userEmail: 'traveler@example.com',
       },
-      [NameSpace.FavoriteOffersData]: { favoriteOffersStatus, favoriteOffers },
+      [NameSpace.FavoriteOffersData]: {
+        ...FavoriteOffersSlice.getInitialState(), favoriteOffersStatus, favoriteOffers,
+        hasLoadedFavorites: favoriteOffers.length > 0 || favoriteOffersStatus === 'success',
+      },
     });
 
     const view = renderWithStore(
@@ -38,11 +42,23 @@ describe('Favorites page', () => {
     expect(screen.queryByRole('main')).not.toBeInTheDocument();
   });
 
-  it('should show the empty state when loading favorites fails', () => {
+  it('should retain the saved listing when refreshing favorites fails', () => {
     renderFavorites('error', [favorite]);
 
-    expect(screen.getByText('Nothing yet saved.')).toBeVisible();
-    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getByText('Could not refresh favorites.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: favorite.title })).toBeVisible();
+    expect(screen.queryByText('Nothing yet saved.')).not.toBeInTheDocument();
+  });
+
+  it('should distinguish an initial server failure from an empty collection and retry', async () => {
+    const user = userEvent.setup();
+    const { apiMock } = renderFavorites('error');
+    apiMock.onGet(APIRoute.Favorite).reply(200, [favorite]);
+
+    expect(screen.queryByText('Nothing yet saved.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: favorite.title })).toBeVisible();
   });
 
   it('should remove the last saved offer and allow navigation home from the footer', async () => {
@@ -57,6 +73,7 @@ describe('Favorites page', () => {
     await user.click(card.getByRole('button', { name: 'To bookmarks' }));
 
     expect(await screen.findByText('Nothing yet saved.')).toBeVisible();
+    expect(screen.getByRole('main').parentElement).toHaveClass('page--favorites-empty');
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(apiMock.history.post.map(({ url }) => url)).toEqual([endpoint]);
 

@@ -1,15 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useFavorite } from '../../hooks/use-favorite/use-favorite';
-import { useAppDispatch, useAppSelector } from '../../store/store-hooks';
-import { getNearByOffersStatus } from '../../store/near-by-offers/near-by-offers-selectors';
-import { getOfferDetails, getOfferDetailsId, getOfferDetailsStatus } from '../../store/offer-details/offer-details.selectors';
-import { fetchComments, fetchNearbyOffers, fetchOfferDetails } from '../../store/api-actions';
+import { fetchComments, fetchNearbyOffers, fetchOfferDetails, useAppDispatch, useAppSelector } from '../../store';
+import { getOfferDetails, getOfferDetailsError, getOfferDetailsId, getOfferDetailsStatus } from '../../store/offer-details/offer-details.selectors';
 import Spinner from '../spinner/spinner';
-import { Navigate } from 'react-router-dom';
-import { ROUTES } from '../../routes';
+import NotFound from '../../pages/not-found/not-found';
 import Header from '../header/header';
 import CommentsSection from './comments-section/comments-section';
 import MapAndOffersNearSection from './map-and-offers-near-section/map-and-offers-near-section';
+import { RequestStatus } from '../../const';
+import { getStarWidth } from '../../utils';
 
 type OfferContentProps = {
   id: string;
@@ -22,26 +21,46 @@ export default function OfferContent({ id }: OfferContentProps) {
   const offerDetailsStatus = useAppSelector(getOfferDetailsStatus);
   const offerDetailsId = useAppSelector(getOfferDetailsId);
 
-  const nearbyOffersStatus = useAppSelector(getNearByOffersStatus);
-
-  const { isFavorite, handleFavoriteClick } = useFavorite(id);
+  const offerDetailsError = useAppSelector(getOfferDetailsError);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const { isFavorite, isPending, handleFavoriteClick } = useFavorite(id);
 
   useEffect(() => {
-    dispatch(fetchOfferDetails(id));
-    dispatch(fetchNearbyOffers(id));
-    dispatch(fetchComments(id));
-  }, [id, dispatch]);
+    const details = dispatch(fetchOfferDetails(id));
+    const nearby = dispatch(fetchNearbyOffers(id));
+    const comments = dispatch(fetchComments(id));
+    return () => {
+      details.abort();
+      nearby.abort();
+      comments.abort();
+    };
+  }, [id, dispatch, loadAttempt]);
 
   if (
     offerDetailsId !== id ||
-    offerDetailsStatus === 'loading' ||
-    nearbyOffersStatus === 'loading'
+    offerDetailsStatus === RequestStatus.Loading ||
+    offerDetailsStatus === RequestStatus.Idle
   ) {
     return <Spinner />;
   }
 
-  if (offerDetailsStatus === 'error' || offerDetails === null) {
-    return <Navigate to={ROUTES.notFound} replace />;
+  if (offerDetailsError?.status === 404) {
+    return <NotFound />;
+  }
+
+  if (!offerDetails) {
+    return (
+      <div className="page">
+        <Header />
+        <main className="container">
+          <h1>Could not load this offer</h1>
+          <p>{offerDetailsError?.message ?? 'Please try again.'}</p>
+          <button type="button" className="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+            Try again
+          </button>
+        </main>
+      </div>
+    );
   }
 
   return (
@@ -52,7 +71,7 @@ export default function OfferContent({ id }: OfferContentProps) {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offerDetails.images.map((imageURL) => (
+              {offerDetails.images.slice(0, 6).map((imageURL) => (
                 <div key={imageURL} className="offer__image-wrapper">
                   <img
                     className="offer__image"
@@ -81,6 +100,8 @@ export default function OfferContent({ id }: OfferContentProps) {
                   className={`offer__bookmark-button button ${isFavorite ? 'offer__bookmark-button--active' : ''}`}
                   type="button"
                   onClick={handleFavoriteClick}
+                  disabled={isPending}
+                  aria-pressed={isFavorite}
                 >
                   <svg
                     className="offer__bookmark-icon"
@@ -100,7 +121,7 @@ export default function OfferContent({ id }: OfferContentProps) {
                 <div className="offer__stars rating__stars">
                   <span
                     style={{
-                      width: `${offerDetails.rating * 20}%`,
+                      width: getStarWidth(offerDetails.rating),
                     }}
                   />
                   <span className="visually-hidden">
@@ -115,15 +136,15 @@ export default function OfferContent({ id }: OfferContentProps) {
 
               <ul className="offer__features">
                 <li className="offer__feature offer__feature--entire">
-                  {offerDetails.type}
+                  {offerDetails.type.charAt(0).toUpperCase() + offerDetails.type.slice(1)}
                 </li>
 
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offerDetails.bedrooms} Bedrooms
+                  {offerDetails.bedrooms} {offerDetails.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
 
                 <li className="offer__feature offer__feature--adults">
-                  Max {offerDetails.maxAdults} adults
+                  Max {offerDetails.maxAdults} {offerDetails.maxAdults === 1 ? 'adult' : 'adults'}
                 </li>
               </ul>
 
@@ -159,7 +180,7 @@ export default function OfferContent({ id }: OfferContentProps) {
                 </h2>
 
                 <div className="offer__host-user user">
-                  <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
+                  <div className={`offer__avatar-wrapper user__avatar-wrapper${offerDetails.host.isPro ? ' offer__avatar-wrapper--pro' : ''}`}>
                     <img
                       className="offer__avatar user__avatar"
                       src={offerDetails.host.avatarUrl}

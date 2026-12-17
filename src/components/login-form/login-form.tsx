@@ -1,6 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
-import { store } from '../../store';
-import { loginAction } from '../../store/api-actions';
+import { loginAction, store } from '../../store';
 type LoginFormData = {
   email: string;
   password: string;
@@ -26,9 +25,8 @@ function LoginForm() {
   };
 
   const isPasswordValid =
-    !formData.password.includes(' ') &&
-    /[A-Za-zА-Яа-я]/.test(formData.password) &&
-    /\d/.test(formData.password);
+    /\p{L}/u.test(formData.password) &&
+    /\p{Nd}/u.test(formData.password);
 
   const isFormValid =
     formData.email.length > 0 &&

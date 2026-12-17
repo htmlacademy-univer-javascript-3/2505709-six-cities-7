@@ -1,4 +1,4 @@
-import { useAppSelector } from '../../store/store-hooks';
+import { useAppSelector } from '../../store';
 import { getError } from '../../store/app-error/app-error-selectors';
 import './error-message.css';
 
@@ -6,7 +6,7 @@ function ErrorMessage(): JSX.Element | null {
   const error = useAppSelector(getError);
 
   return (error)
-    ? <div className='error-message'>{error}</div>
+    ? <div className='error-message' role="alert">{error}</div>
     : null;
 
 }

@@ -7,6 +7,7 @@ describe('near by offers slice', () => {
   it('should return initial state with empty action', () => {
     const emptyAction = { type: '' };
     const initialState = {
+      ...NearByOffersSlice.getInitialState(),
       nearByOffers: getMockOffers(),
       nearByOffersStatus: 'success' as RequestStatus,
     };
@@ -21,6 +22,7 @@ describe('near by offers slice', () => {
     const defaultState = {
       nearByOffers: [],
       nearByOffersStatus: 'idle' as RequestStatus,
+      nearByOffersRequestId: null,
     };
 
     const result = NearByOffersSlice.reducer(undefined, emptyAction);
@@ -32,9 +34,10 @@ describe('near by offers slice', () => {
     const expectedState = {
       nearByOffers: [],
       nearByOffersStatus: 'loading' as RequestStatus,
+      nearByOffersRequestId: 'request',
     };
 
-    const result = NearByOffersSlice.reducer(undefined, fetchNearbyOffers.pending);
+    const result = NearByOffersSlice.reducer(undefined, fetchNearbyOffers.pending('request', 'offer'));
 
     expect(result).toEqual(expectedState);
   });
@@ -44,11 +47,12 @@ describe('near by offers slice', () => {
     const expectedState = {
       nearByOffers: expectedOffers,
       nearByOffersStatus: 'success' as RequestStatus,
+      nearByOffersRequestId: null,
     };
 
     const result = NearByOffersSlice.reducer(
-      undefined,
-      fetchNearbyOffers.fulfilled(expectedOffers, '', '')
+      NearByOffersSlice.reducer(undefined, fetchNearbyOffers.pending('request', 'offer')),
+      fetchNearbyOffers.fulfilled(expectedOffers, 'request', 'offer')
     );
 
     expect(result).toEqual(expectedState);
@@ -58,9 +62,11 @@ describe('near by offers slice', () => {
     const expectedState = {
       nearByOffers: [],
       nearByOffersStatus: 'error' as RequestStatus,
+      nearByOffersRequestId: null,
     };
 
-    const result = NearByOffersSlice.reducer(undefined, fetchNearbyOffers.rejected);
+    const loading = NearByOffersSlice.reducer(undefined, fetchNearbyOffers.pending('request', 'offer'));
+    const result = NearByOffersSlice.reducer(loading, fetchNearbyOffers.rejected(new Error('offline'), 'request', 'offer'));
 
     expect(result).toEqual(expectedState);
   });

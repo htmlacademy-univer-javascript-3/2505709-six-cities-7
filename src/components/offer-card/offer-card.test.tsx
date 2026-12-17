@@ -1,3 +1,4 @@
+import { FavoriteOffersSlice } from '../../store/favorite-offers/favorite-offers';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
@@ -16,6 +17,7 @@ describe('OfferCard', () => {
     const { store, apiMock } = createTestStore({
       [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus },
       [NameSpace.FavoriteOffersData]: {
+        ...FavoriteOffersSlice.getInitialState(),
         favoriteOffers: offerData.isFavorite ? [offerData] : [],
         favoriteOffersStatus: 'success',
       },
@@ -94,5 +96,11 @@ describe('OfferCard', () => {
 
     await waitFor(() => expect(bookmark).toHaveClass('place-card__bookmark-button--active'));
     expect(apiMock.history.post.map(({ url }) => url)).toEqual([endpoint]);
+  });
+
+  it.each([[3.1, '60%'], [4.5, '100%']])('should render a rating of %s as %s filled stars', (rating, width) => {
+    renderCard({ ...offer, rating });
+
+    expect(screen.getByRole('article').querySelector('.place-card__stars span')).toHaveStyle({ width });
   });
 });

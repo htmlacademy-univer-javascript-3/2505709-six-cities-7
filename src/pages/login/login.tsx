@@ -1,21 +1,19 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import LoginForm from '../../components/login-form/login-form';
+import { useState } from 'react';
+import { CITIES } from '../../const';
+import Header from '../../components/header/header';
+import { changeCity } from '../../store/offers/offers';
+import { useAppDispatch } from '../../store';
 
 function Login() {
+  const dispatch = useAppDispatch();
+  const [quickCity] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
+
   return (
     <div className="page page--gray page--login">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={ROUTES.mainPage}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
@@ -25,8 +23,8 @@ function Login() {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to="#">
-                <span>Amsterdam</span>
+              <Link className="locations__item-link" to={ROUTES.mainPage} onClick={() => dispatch(changeCity(quickCity))}>
+                <span>{quickCity}</span>
               </Link>
             </div>
           </section>

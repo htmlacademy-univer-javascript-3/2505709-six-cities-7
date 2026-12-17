@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { AuthorizationStatus } from '../../../const';
-import { useAppSelector } from '../../../store/store-hooks';
+import { useAppSelector } from '../../../store';
 import { getAuthorizationStatus } from '../../../store/user-process/user-process-selectors';
 import { ROUTES } from '../../../routes';
 

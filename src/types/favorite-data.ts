@@ -1,4 +1,4 @@
 export type TFavoriteData = {
   id: string;
-  status: number;
+  status: 0 | 1;
 };

@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { cleanup, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { AuthorizationStatus, NameSpace, RequestStatus } from '../const';
+import { FavoriteOffersSlice } from '../store/favorite-offers/favorite-offers';
 import { OffersSlice } from '../store/offers/offers';
 import { rootReducer } from '../store/root-reducer';
 import { UserProcessSlice } from '../store/user-process/user-process';
@@ -30,6 +31,11 @@ function renderApp(path: string, {
     preloadedState: {
       [NameSpace.OffersData]: { ...OffersSlice.getInitialState(), offersStatus },
       [NameSpace.UserData]: { ...UserProcessSlice.getInitialState(), authorizationStatus, checkAuthStatus },
+      [NameSpace.FavoriteOffersData]: {
+        ...FavoriteOffersSlice.getInitialState(),
+        favoriteOffersStatus: RequestStatus.Success,
+        hasLoadedFavorites: true,
+      },
     },
   });
 
@@ -102,6 +108,7 @@ describe('App routing', () => {
 
     expect(screen.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'На главную' })).toHaveAttribute('href', '/');
+    expect(window.location.pathname).toBe(path);
   });
 
   it('should render the loading screen while authorization is unknown', () => {
